@@ -1,7 +1,6 @@
 """Provider ids, the limits on a provider's model list, and the texts shown to the page."""
 
 OPENROUTER_ID = "openrouter"
-OPENAI_ID = "openai"
 OPENROUTER_LABEL = "OpenRouter"
 
 WIRE_SEPARATOR = ":"  # a model of a provider other than OpenRouter is sent as "<provider id>:<model id>"

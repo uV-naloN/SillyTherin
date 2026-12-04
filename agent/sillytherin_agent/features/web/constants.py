@@ -11,7 +11,6 @@ SEARCH_PROVIDER_LABELS = {
     "exa": "Exa",
     "serpapi": "SerpApi",
 }
-KEYED_SEARCH_PROVIDERS = ("exa", "serpapi")  # the providers that need a saved key
 SETTING_NAME = "search_provider"  # the app_settings row that holds the choice
 
 EXA_URL = "https://api.exa.ai/search"
