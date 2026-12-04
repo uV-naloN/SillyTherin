@@ -5,7 +5,7 @@ The project notebook: editing cells, running them in a per-project Docker kernel
 | Folder or file            | Holds                                                                                  |
 | ------------------------- | -------------------------------------------------------------------------------------- |
 | `models.py`, `schemas.py` | run results, bindings, panel props and frames                                          |
-| `rules.py`                | pure rules for editing cells, reviewing code, retrying failed calculations             |
+| `rules/`                  | `code_check` (risky code), `repeatable` (rerunning failed calculations), `cells`       |
 | `service/`                | `NotebookService` (`notebook_service`), `outputs`, `model_context`, `recovery`, `runs` |
 | `repository.py`           | reading and editing the notebook files in project folders                              |
 | `clients/`                | `kernels` (container per project), `docker_cli`, `output_cap`, `bindings`              |
