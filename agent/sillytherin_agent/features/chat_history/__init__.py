@@ -1,0 +1,1 @@
+"""Saved chat history domain."""
