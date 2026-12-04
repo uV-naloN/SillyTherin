@@ -22,7 +22,6 @@ model_config  # Pydantic model settings, read by Pydantic
 handle_validation_error  # LangChain BaseTool setting (sillytherin_agent/agent/tool_kit.py)
 handle_tool_error  # LangChain BaseTool setting (sillytherin_agent/agent/tool_kit.py)
 by_you  # chat.deleted payload field, read by the page
-purpose  # ask.opened payload field, read by the page
 is_naming  # chat summary payload field, read by the page
 snippet  # SearchHit field, read by the model
 run_inline  # LangChain callback handler setting (sillytherin_observability/agent_observer.py)
