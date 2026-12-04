@@ -1,0 +1,395 @@
+/*-----------------------------------------------------------------------------
+| Floating agent window. Colours come from the SillyTherin themes (--st-*) and
+| fall back to the stock JupyterLab variables on any other theme.
+|----------------------------------------------------------------------------*/
+
+.jp-AgentWindow {
+  --aw-bg: var(--st-card, var(--jp-layout-color0));
+  --aw-nav: var(--st-nav, var(--jp-layout-color1));
+  --aw-muted: var(--jp-layout-color2);
+  --aw-border: var(--jp-border-color1);
+  --aw-fg: var(--jp-ui-font-color0);
+  --aw-mfg: var(--jp-ui-font-color2);
+  --aw-primary: var(--st-primary, var(--jp-brand-color1));
+  --aw-primary-fg: var(--st-primary-fg, #fff);
+  --aw-tint: var(--st-tint, var(--jp-layout-color2));
+  --aw-tint-border: var(--st-tint-border, var(--jp-border-color1));
+
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  min-width: 320px;
+  min-height: 320px;
+  max-width: calc(100vw - 16px);
+  overflow: hidden;
+  resize: both;
+  border: 1px solid var(--aw-border);
+  border-radius: 16px;
+  background: var(--aw-bg);
+  color: var(--aw-fg);
+  font-family: var(--jp-ui-font-family);
+  font-size: var(--jp-ui-font-size1);
+  line-height: 1.45;
+  box-shadow: var(--st-shadow-window, 0 24px 64px rgb(0 0 0 / 30%));
+}
+
+.jp-AgentWindow[hidden],
+.jp-AgentLauncher[hidden] {
+  display: none;
+}
+
+.jp-AgentWindow-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  height: 48px;
+  padding: 0 8px 0 14px;
+  border-bottom: 1px solid var(--aw-border);
+  background: var(--aw-nav);
+  cursor: grab;
+  user-select: none;
+}
+
+.jp-AgentWindow-title {
+  font-weight: 600;
+}
+
+.jp-AgentWindow-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--aw-border);
+  border-radius: 999px;
+  font-size: var(--jp-ui-font-size1);
+  color: var(--aw-mfg);
+}
+
+.jp-AgentWindow-state::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--st-warning, var(--jp-warn-color1));
+}
+
+.jp-AgentWindow-state[data-state='open']::before {
+  background: var(--st-ok, var(--jp-success-color1));
+}
+
+.jp-AgentWindow-spacer {
+  flex: 1;
+}
+
+.jp-AgentWindow button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.jp-AgentWindow-icon {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--aw-mfg);
+}
+
+.jp-AgentWindow-icon:hover {
+  background: var(--aw-muted);
+}
+
+.jp-AgentWindow :focus-visible,
+.jp-AgentLauncher:focus-visible {
+  outline: 2px solid var(--aw-primary);
+  outline-offset: 2px;
+}
+
+.jp-AgentWindow-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.jp-AgentWindow-user {
+  align-self: flex-end;
+  max-width: 86%;
+  padding: 9px 13px;
+  border-radius: 14px 14px 4px;
+  background: var(--aw-muted);
+  white-space: pre-wrap;
+}
+
+.jp-AgentWindow-assistant p,
+.jp-AgentWindow-assistant ul,
+.jp-AgentWindow-assistant ol {
+  margin: 0 0 8px;
+  white-space: pre-wrap;
+}
+
+.jp-AgentWindow-assistant ul,
+.jp-AgentWindow-assistant ol {
+  padding-left: 22px;
+}
+
+.jp-AgentWindow-assistant :last-child {
+  margin-bottom: 0;
+}
+
+.jp-AgentWindow-assistant code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--aw-muted);
+  font-family: var(--jp-code-font-family);
+  font-size: var(--jp-ui-font-size1);
+}
+
+.jp-AgentWindow-assistant .jp-AgentWindow-code {
+  margin: 0 0 8px;
+  max-height: none;
+}
+
+.jp-AgentWindow-heading {
+  margin: 4px 0 6px;
+  font-weight: 600;
+}
+
+.jp-AgentWindow-notice {
+  font-size: var(--jp-ui-font-size1);
+  color: var(--aw-mfg);
+}
+
+.jp-AgentWindow-notice[data-kind='error'] {
+  color: var(--st-error, var(--jp-error-color1));
+}
+
+.jp-AgentWindow-steps {
+  border: 1px solid var(--aw-border);
+  border-radius: 12px;
+  font-size: var(--jp-ui-font-size1);
+}
+
+.jp-AgentWindow-steps summary {
+  padding: 8px 12px;
+  cursor: pointer;
+  color: var(--aw-mfg);
+}
+
+.jp-AgentWindow-step {
+  padding: 8px 12px;
+  border-top: 1px solid var(--aw-border);
+}
+
+.jp-AgentWindow-step pre {
+  margin: 4px 0 0;
+  max-height: 120px;
+  overflow: auto;
+  font-family: var(--jp-code-font-family);
+  font-size: var(--jp-ui-font-size1);
+  white-space: pre-wrap;
+  color: var(--aw-mfg);
+}
+
+.jp-AgentWindow-ask {
+  padding: 12px;
+  border: 1px solid var(--aw-tint-border);
+  border-radius: 12px;
+  background: var(--aw-tint);
+}
+
+.jp-AgentWindow-ask p {
+  margin: 0 0 10px;
+  white-space: pre-wrap;
+}
+
+.jp-AgentWindow-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.jp-AgentWindow-btn {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--aw-border);
+  border-radius: 8px;
+  background: var(--aw-bg);
+  font-weight: 500;
+}
+
+.jp-AgentWindow-btn[data-primary='true'] {
+  border-color: var(--aw-primary);
+  background: var(--aw-primary);
+  color: var(--aw-primary-fg);
+}
+
+.jp-AgentWindow-composer {
+  flex: none;
+  margin: 0 14px 14px;
+  border: 1px solid var(--aw-border);
+  border-radius: 16px;
+  background: var(--aw-bg);
+}
+
+.jp-AgentWindow-composer:focus-within {
+  outline: 2px solid var(--aw-primary);
+  outline-offset: 2px;
+}
+
+.jp-AgentWindow-composer textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 54px;
+  padding: 12px 14px 4px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: var(--aw-fg);
+  font: inherit;
+}
+
+.jp-AgentWindow-composer textarea::placeholder {
+  color: var(--aw-mfg);
+  opacity: 1;
+}
+
+.jp-AgentWindow-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 8px 10px;
+}
+
+.jp-AgentWindow-controls select {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 150px;
+  text-overflow: ellipsis;
+  height: 26px;
+  border: 1px solid var(--aw-border);
+  border-radius: 999px;
+  background: var(--aw-bg);
+  color: var(--aw-mfg);
+  font-size: var(--jp-ui-font-size1);
+}
+
+.jp-AgentWindow-send {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--aw-primary);
+  color: var(--aw-primary-fg);
+}
+
+.jp-AgentWindow-send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.jp-AgentLauncher {
+  position: fixed;
+  z-index: 1000;
+  right: 24px;
+  bottom: 44px;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 1px solid var(--jp-border-color1);
+  border-radius: 50%;
+  background: var(--st-card, var(--jp-layout-color0));
+  box-shadow: var(--st-shadow-window, 0 12px 32px rgb(0 0 0 / 30%));
+  cursor: pointer;
+}
+
+.jp-AgentWindow-code {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  max-height: 220px;
+  overflow: auto;
+  border: 1px solid var(--aw-border);
+  border-radius: 10px;
+  background: var(--aw-bg);
+  font-family: var(--jp-code-font-family);
+  font-size: var(--jp-ui-font-size1);
+  white-space: pre-wrap;
+}
+
+.jp-AgentWindow-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: auto 0;
+  text-align: center;
+}
+
+.jp-AgentWindow-empty-title {
+  margin-top: 6px;
+  font-size: var(--jp-ui-font-size2);
+  font-weight: 600;
+}
+
+.jp-AgentWindow-empty-text {
+  max-width: 300px;
+  margin-bottom: 8px;
+  color: var(--aw-mfg);
+  font-size: var(--jp-ui-font-size1);
+}
+
+.jp-AgentWindow-chip {
+  width: 100%;
+  max-width: 300px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--aw-border);
+  border-radius: 10px;
+  background: var(--aw-bg);
+  text-align: left;
+}
+
+.jp-AgentWindow-chip:hover {
+  border-color: var(--aw-tint-border);
+  background: var(--aw-tint);
+}
+
+.jp-ThemeButton {
+  display: flex;
+  align-items: center;
+  margin-right: 8px;
+}
+
+.jp-ThemeButton-button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--jp-ui-font-color2);
+  cursor: pointer;
+}
+
+.jp-ThemeButton-button:hover {
+  background: var(--jp-layout-color3);
+  color: var(--jp-ui-font-color0);
+}
+
+.jp-ThemeButton-button:focus-visible {
+  outline: 2px solid var(--jp-brand-color1);
+  outline-offset: 2px;
+}

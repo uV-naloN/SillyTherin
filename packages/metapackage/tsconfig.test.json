@@ -3,6 +3,9 @@
   "include": ["src/*", "test/**/*"],
   "references": [
     {
+      "path": "../agent-window-extension"
+    },
+    {
       "path": "../application"
     },
     {
@@ -262,6 +265,12 @@
     },
     {
       "path": "../theme-light-extension"
+    },
+    {
+      "path": "../theme-sillytherin-dark-extension"
+    },
+    {
+      "path": "../theme-sillytherin-light-extension"
     },
     {
       "path": "../toc"

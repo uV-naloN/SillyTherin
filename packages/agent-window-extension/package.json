@@ -1,0 +1,54 @@
+{
+  "name": "@jupyterlab/agent-window-extension",
+  "version": "4.7.0-rc.0",
+  "description": "JupyterLab - SillyTherin floating agent window",
+  "homepage": "https://github.com/uV-naloN/sillytherin",
+  "license": "BSD-3-Clause",
+  "author": "Project Jupyter",
+  "sideEffects": [
+    "style/**/*.css",
+    "style/index.js"
+  ],
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "style": "style/index.css",
+  "directories": {
+    "lib": "lib/"
+  },
+  "files": [
+    "lib/*.d.ts",
+    "lib/*.js.map",
+    "lib/*.js",
+    "schema/*.json",
+    "style/**/*.css",
+    "style/index.js",
+    "src/**/*.{ts,tsx}"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rimraf lib && rimraf tsconfig.tsbuildinfo",
+    "watch": "tsc -b --watch"
+  },
+  "dependencies": {
+    "@jupyterlab/application": "^4.7.0-rc.0",
+    "@jupyterlab/apputils": "^4.8.0-rc.0",
+    "@jupyterlab/cells": "^4.7.0-rc.0",
+    "@jupyterlab/nbformat": "^4.7.0-rc.0",
+    "@jupyterlab/notebook": "^4.7.0-rc.0",
+    "@jupyterlab/settingregistry": "^4.7.0-rc.0",
+    "@jupyterlab/translation": "^4.7.0-rc.0",
+    "@lumino/widgets": "^2.11.0"
+  },
+  "devDependencies": {
+    "rimraf": "~5.0.5",
+    "typescript": "~5.9.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "jupyterlab": {
+    "extension": true,
+    "schemaDir": "schema"
+  },
+  "styleModule": "style/index.js"
+}
