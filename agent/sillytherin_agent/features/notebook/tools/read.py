@@ -7,7 +7,7 @@ from langchain.tools import ToolRuntime
 from langchain_core.tools import tool
 
 from sillytherin_agent.agent.tool_kit import ToolArguments
-from sillytherin_agent.features.notebook.tools.context import (
+from sillytherin_agent.features.notebook.tools.protocols import (
     NotebookAccess,
     NotebookToolContext,
 )

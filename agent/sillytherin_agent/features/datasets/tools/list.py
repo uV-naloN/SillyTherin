@@ -8,7 +8,7 @@ from langchain_core.tools import tool
 from sillytherin_agent.agent.tool_kit import ToolArguments
 from sillytherin_agent.features.datasets.rules import one_line
 from sillytherin_agent.features.datasets.service.downloads import human_size
-from sillytherin_agent.features.datasets.tools.context import (
+from sillytherin_agent.features.datasets.tools.protocols import (
     DatasetAccess,
     DatasetToolContext,
     resolve_datasets,

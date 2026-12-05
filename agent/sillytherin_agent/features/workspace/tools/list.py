@@ -12,7 +12,7 @@ from sillytherin_agent.features.workspace.constants import (
     PATTERN_MAX_CHARS,
 )
 from sillytherin_agent.features.workspace.rules import listing_to_json, step_line
-from sillytherin_agent.features.workspace.tools.context import (
+from sillytherin_agent.features.workspace.tools.protocols import (
     WorkspaceLister,
     WorkspaceToolContext,
     resolve_workspace,
