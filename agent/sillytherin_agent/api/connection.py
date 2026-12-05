@@ -288,7 +288,8 @@ def messages_from_saved(saved: SavedChat) -> tuple[list[ChatLine], bool]:
 
 
 async def read_events(websocket: WebSocket, chat: OpenChat) -> None:
-    while True:
+    # A failed send lets go of the socket, and Starlette refuses any further read on it
+    while chat.outbox.is_attached(websocket):
         frame = await websocket.receive_text()
         if not chat.outbox.is_attached(websocket):
             return
