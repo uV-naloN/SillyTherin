@@ -3,7 +3,7 @@
 import asyncio
 import json
 
-from sillytherin_agent.features.web.rules import SearchProblem
+from sillytherin_agent.features.web.exceptions import SearchProblem
 from sillytherin_agent.features.web.tools import web_search
 from tests.fakes.tool_calls import (
     FakeSearch,

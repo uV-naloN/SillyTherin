@@ -26,6 +26,14 @@ def loopback_origin(value: str) -> str:
     return value
 
 
+def existing_folder(value: str) -> Path:
+    """The folder named, resolved once; a missing path or a file is refused at start."""
+    folder = Path(value).expanduser().resolve()
+    if not folder.is_dir():
+        raise argparse.ArgumentTypeError(f"{value!r} is not an existing folder")
+    return folder
+
+
 def read_arguments(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="python -m sillytherin_agent", description="Start SillyTherin on this PC."
@@ -46,6 +54,13 @@ def read_arguments(argv: list[str] | None) -> argparse.Namespace:
         metavar="ORIGIN",
         type=loopback_origin,
         help="also accept this page's socket, e.g. http://127.0.0.1:8888 for JupyterLab; this PC's own addresses only, repeatable",
+    )
+    parser.add_argument(
+        "--workspace-dir",
+        type=existing_folder,
+        default=None,
+        metavar="FOLDER",
+        help="the folder JupyterLab is opened on; the assistant may list what is inside it",
     )
     parser.add_argument(
         "--debug",
@@ -74,7 +89,10 @@ def server_settings(arguments: argparse.Namespace, page_dir: Path) -> "ServerSet
         arguments.allow_origin
     )
     return ServerSettings(
-        port=arguments.port, page_dir=page_dir, extra_origins=extra_origins
+        port=arguments.port,
+        page_dir=page_dir,
+        extra_origins=extra_origins,
+        workspace_dir=arguments.workspace_dir,
     )
 
 
@@ -82,7 +100,7 @@ def create_runtime_app(settings: "ServerSettings") -> "FastAPI":
     from sillytherin_agent.api.app import create_app
     from sillytherin_agent.bootstrap import build_app_container
 
-    return create_app(settings, build_app_container(os.environ))
+    return create_app(settings, build_app_container(os.environ, settings.workspace_dir))
 
 
 def main(argv: list[str] | None = None) -> None:

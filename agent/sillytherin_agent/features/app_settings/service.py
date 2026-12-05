@@ -2,8 +2,8 @@
 
 from sqlalchemy.exc import SQLAlchemyError
 
+from sillytherin_agent.features.app_settings.exceptions import SettingsWriteFailed
 from sillytherin_agent.features.app_settings.repository import SqlAppSettings
-from sillytherin_agent.features.app_settings.rules import SettingsWriteFailed
 
 
 class AppSettings:

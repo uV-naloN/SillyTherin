@@ -1,9 +1,6 @@
-"""The provider names, and the plain texts for a missing key or a failed search."""
+"""What can go wrong with a search or a choice, and the plain texts for a missing key or a failed search."""
 
-from sillytherin_agent.features.web.constants import (
-    SEARCH_PROVIDER_IDS,
-    SEARCH_PROVIDER_LABELS,
-)
+from sillytherin_agent.features.web.constants import SEARCH_PROVIDER_LABELS
 
 NOT_AVAILABLE = "NOT_AVAILABLE"  # a search that could not be answered; BAD_PAYLOAD and WRITE_FAILED are the choice's codes
 
@@ -15,13 +12,6 @@ class SearchProblem(Exception):
         super().__init__(message)
         self.message = message
         self.code = code
-
-
-def check_search_provider(provider: str) -> str:
-    """The provider id when it is one of the three; otherwise a BAD_PAYLOAD problem."""
-    if provider not in SEARCH_PROVIDER_IDS:
-        raise SearchProblem("Unknown provider.", "BAD_PAYLOAD")
-    return provider
 
 
 def missing_key_note(provider: str) -> str:

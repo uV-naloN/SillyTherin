@@ -16,13 +16,14 @@ ROLE_NAMES = {
     "models",
     "service",
     "rules",
+    "exceptions",
     "repository",
     "clients",
     "tools",
     "constants",
 }
 FEATURE_FOLDER_EXTRAS = {"__init__.py", "README.md", "__pycache__"}
-PUBLIC_ROLES = {"service", "rules", "models", "schemas", "constants"}
+PUBLIC_ROLES = {"service", "rules", "exceptions", "models", "schemas", "constants"}
 FEATURE_DEPENDS_ON = {
     "chat": {
         "notebook",
@@ -43,6 +44,7 @@ FEATURE_DEPENDS_ON = {
     "llm_provider": {"provider_keys"},
     "app_settings": set(),
     "web": {"provider_keys", "app_settings"},
+    "workspace": {"projects"},
 }
 # Lower number = higher layer; a module may import only its own layer or lower ones
 LAYER_OF_PACKAGE = {

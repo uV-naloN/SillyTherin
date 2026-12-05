@@ -2,8 +2,8 @@
 
 import pytest
 
+from sillytherin_agent.features.provider_keys.exceptions import KeyProblem
 from sillytherin_agent.features.provider_keys.rules import (
-    KeyProblem,
     check_provider,
     clean_key,
     mask_key,

@@ -14,10 +14,10 @@ can never become code. No I/O.
 import json
 from typing import TYPE_CHECKING
 
-from sillytherin_agent.features.datasets.models import DescribeNeed
+from sillytherin_agent.features.datasets.schemas import DescribeNeed
 
 if TYPE_CHECKING:
-    from sillytherin_agent.features.datasets.models import DatasetRecordView
+    from sillytherin_agent.features.datasets.schemas import DatasetRecordView
 
 DESCRIPTION_MAX = 300  # one line, like catalog descriptions
 ELLIPSIS = "…"

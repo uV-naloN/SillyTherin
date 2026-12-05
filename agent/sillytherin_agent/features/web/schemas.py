@@ -1,4 +1,4 @@
-"""Browser payloads for choosing the web search provider."""
+"""Browser payloads for choosing the web search provider, and the shape of one search hit."""
 
 from typing import Annotated, Literal, TypedDict
 
@@ -39,3 +39,11 @@ class SearchProviderRejected(TypedDict):
 SearchProviderResult = (
     SearchProviderChosen | SearchProviderSaved | SearchProviderRejected
 )
+
+
+class SearchHit(TypedDict):
+    """One result as `web_search` hands it to the model."""
+
+    title: str | None
+    url: str | None
+    snippet: str | None

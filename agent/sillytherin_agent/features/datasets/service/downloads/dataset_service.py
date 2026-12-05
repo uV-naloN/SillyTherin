@@ -11,18 +11,18 @@ from sillytherin_agent.features.datasets.clients import links
 from sillytherin_agent.features.datasets.clients.kaggle import (
     KaggleDatasetDownloads,
 )
-from sillytherin_agent.features.datasets.models import (
-    DatasetProps,
-    DatasetRecordView,
-    DatasetsSettings,
-    DeleteResult,
-    DownloadStarted,
-)
+from sillytherin_agent.features.datasets.models import DatasetsSettings
 from sillytherin_agent.features.datasets.repository.pool import (
     DatasetPool,
 )
 from sillytherin_agent.features.datasets.repository.project_views import (
     ProjectViews,
+)
+from sillytherin_agent.features.datasets.schemas import (
+    DatasetProps,
+    DatasetRecordView,
+    DeleteResult,
+    DownloadStarted,
 )
 from sillytherin_agent.features.datasets.service.created_files import CreatedDatasets
 from sillytherin_agent.features.datasets.service.downloads.callbacks import (

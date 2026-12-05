@@ -70,11 +70,11 @@ from sillytherin_agent.features.projects.constants import (
     PROJECT_KEY,
 )
 from sillytherin_agent.features.provider_keys.constants import NO_KEY_REPLY
-from sillytherin_agent.features.provider_keys.rules import (
+from sillytherin_agent.features.provider_keys.exceptions import (
     describe_provider_failure,
-    hide_key,
     no_key_reply,
 )
+from sillytherin_agent.features.provider_keys.rules import hide_key
 from sillytherin_agent.shared.ui import FeatureToggles
 
 EMPTY_ANSWER = "(The model returned an empty response.)"

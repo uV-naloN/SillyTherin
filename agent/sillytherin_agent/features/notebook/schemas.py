@@ -2,7 +2,7 @@
 
 from typing import Literal, TypedDict
 
-from sillytherin_agent.features.datasets.models import DatasetProps
+from sillytherin_agent.features.datasets.schemas import DatasetProps
 from sillytherin_agent.features.projects.models import ProjectRef
 
 CellType = Literal["code", "markdown"]

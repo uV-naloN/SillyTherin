@@ -8,7 +8,7 @@ from sillytherin_agent.features.app_settings.models import app_settings
 from sillytherin_agent.features.app_settings.repository import SqlAppSettings
 from sillytherin_agent.features.app_settings.service import AppSettings
 from sillytherin_agent.features.web.constants import SETTING_NAME
-from sillytherin_agent.features.web.rules import SearchProblem
+from sillytherin_agent.features.web.exceptions import SearchProblem
 from sillytherin_agent.features.web.service import SearchService
 
 # Baseline: a fresh database

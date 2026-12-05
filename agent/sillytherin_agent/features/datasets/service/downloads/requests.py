@@ -9,9 +9,7 @@ from sillytherin_agent.features.datasets.clients import catalogs as sources
 from sillytherin_agent.features.datasets.clients import links
 from sillytherin_agent.features.datasets.models import (
     DatasetPlan,
-    DatasetStatus,
     DownloadRequest,
-    DownloadStarted,
     PlannedFile,
     PoolEntry,
     PoolFile,
@@ -24,6 +22,7 @@ from sillytherin_agent.features.datasets.repository.pool import (
     find_pool_file,
     list_ready_paths,
 )
+from sillytherin_agent.features.datasets.schemas import DatasetStatus, DownloadStarted
 from sillytherin_agent.features.datasets.service.downloads.callbacks import (
     Approve,
     PanelSnapshot,

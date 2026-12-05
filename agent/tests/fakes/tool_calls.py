@@ -128,6 +128,16 @@ class FakeDatasets:
         return {"assistant_description": description}
 
 
+class FakeWorkspace:
+    """workspace_list answers from here: an empty top folder."""
+
+    def list_folder(self, project_id, path="", pattern=""):
+        from sillytherin_agent.features.workspace.constants import LAB_ROOT_LABEL
+        from sillytherin_agent.features.workspace.models import WorkspaceListing
+
+        return WorkspaceListing(LAB_ROOT_LABEL, path, pattern, (), 0, False)
+
+
 class FakeSearch:
     """web_search answers from here: fixed hits and no note, unless a test hands in a failure."""
 
@@ -168,6 +178,7 @@ def fake_services(**overrides: object) -> TurnToolContext:
         approve_delete=dataset_delete.ask_approval,
         looked=dataset_describe.ChatLooks(),
         search=FakeSearch(),
+        workspace=FakeWorkspace(),
     )
     return dataclasses.replace(services, **overrides)
 

@@ -2,7 +2,7 @@
 
 from typing import Protocol
 
-from sillytherin_agent.features.web.models import SearchHit
+from sillytherin_agent.features.web.schemas import SearchHit
 
 
 class SearchAccess(Protocol):

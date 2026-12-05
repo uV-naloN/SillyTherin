@@ -81,6 +81,9 @@ from sillytherin_agent.features.provider_keys.service import ProviderKeyService
 from sillytherin_agent.features.web.service import SearchService
 from sillytherin_agent.features.web.tools import read_page, web_search
 from sillytherin_agent.features.web.tools.context import SearchAccess
+from sillytherin_agent.features.workspace.service import WorkspaceFiles
+from sillytherin_agent.features.workspace.tools import list as workspace_list
+from sillytherin_agent.features.workspace.tools.context import WorkspaceLister
 from sillytherin_agent.shared.clock import utc_now
 from sillytherin_agent.shared.ui import FeatureToggles
 
@@ -107,6 +110,7 @@ WORKSPACE_TOOLS: tuple[BaseTool, ...] = tuple(
         dataset_list.dataset_list,
         dataset_delete.dataset_delete,
         dataset_describe.dataset_describe,
+        workspace_list.workspace_list,
     )
 )
 _STEP_TITLE_FUNCTIONS = (
@@ -120,6 +124,7 @@ _STEP_TITLE_FUNCTIONS = (
     dataset_list.step_title,
     dataset_delete.step_title,
     dataset_describe.step_title,
+    workspace_list.step_title,
 )
 _STEP_TITLES = {
     native_tool.name: (native_tool, step_title)
@@ -143,6 +148,7 @@ NOTEBOOK_TOOL_NAMES = frozenset({"notebook_read", "notebook_run", "notebook_edit
 DATASET_TOOL_NAMES = frozenset(
     {"dataset_download", "dataset_list", "dataset_delete", "dataset_describe"}
 )
+WORKSPACE_FILE_TOOL_NAMES = frozenset({"workspace_list"})
 
 
 def bind_service(native_tool: BaseTool, keyword: str, service: object) -> BaseTool:
@@ -181,6 +187,10 @@ def dataset_bindings(datasets: DatasetAccess) -> dict[str, tuple[str, object]]:
     return {name: ("datasets", datasets) for name in DATASET_TOOL_NAMES}
 
 
+def workspace_bindings(workspace: WorkspaceLister) -> dict[str, tuple[str, object]]:
+    return {name: ("workspace", workspace) for name in WORKSPACE_FILE_TOOL_NAMES}
+
+
 def bind_notebook_tools(
     notebook: NotebookAccess,
 ) -> Callable[[FeatureToggles], list[BaseTool]]:
@@ -217,9 +227,16 @@ def bind_workspace_tools(
     *,
     notebook: NotebookAccess,
     datasets: DatasetAccess,
+    workspace: WorkspaceLister | None = None,
 ) -> Callable[[FeatureToggles], list[BaseTool]]:
-    """The tool chooser with the notebook and dataset services bound into their tools."""
-    return bind_tools({**notebook_bindings(notebook), **dataset_bindings(datasets)})
+    """The tool chooser with the notebook, dataset and workspace services bound into their tools."""
+    return bind_tools(
+        {
+            **notebook_bindings(notebook),
+            **dataset_bindings(datasets),
+            **(workspace_bindings(workspace) if workspace is not None else {}),
+        }
+    )
 
 
 def native_tool_step_title(tool_name: str, arguments: dict) -> str:
@@ -267,6 +284,9 @@ class TurnToolContext:
     search: (
         SearchAccess  # web_search asks this; it knows the chosen provider and its key
     )
+    workspace: WorkspaceLister | None = (
+        None  # lists the open folder; None only in tests that need no listing
+    )
     approve_every_run: bool = False  # the notebook is the user's own (JupyterLab): every run is asked first, whatever the settings
 
 
@@ -281,6 +301,7 @@ def build_tool_context_factory(
     project_for: Callable[[ChatState], str],
     looked: ChatLooks,
     search: SearchAccess,
+    workspace: WorkspaceLister | None = None,
 ) -> Callable[[ChatState], TurnToolContext]:
     def tool_context_for(chat: ChatState) -> TurnToolContext:
         page_notebook = chat.get(PAGE_NOTEBOOK_KEY)
@@ -297,6 +318,7 @@ def build_tool_context_factory(
             approve_delete=dataset_delete.ask_approval,
             looked=looked,
             search=search,
+            workspace=workspace,
         )
 
     return tool_context_for
@@ -317,19 +339,23 @@ def build_turn_services(
     search: SearchAccess,
     llm: LlmProviderService | None = None,
     select_tools: Callable[[FeatureToggles], list[BaseTool]] | None = None,
+    workspace: WorkspaceLister | None = None,
 ) -> TurnServices:
     """The turn's services; `select_tools` is only replaced by tests that swap in their own tool functions."""
     return TurnServices(
         take_notes=lambda session_id: datasets.take_notes(session_id),
         kaggle_status=kaggle_status,
         select_tools=select_tools
-        or bind_workspace_tools(notebook=ChatNotebook(notebook), datasets=datasets),
+        or bind_workspace_tools(
+            notebook=ChatNotebook(notebook), datasets=datasets, workspace=workspace
+        ),
         tool_context_for=build_tool_context_factory(
             notebook=notebook,
             datasets=datasets,
             project_for=project_for,
             looked=looked,
             search=search,
+            workspace=workspace,
         ),
         tool_context_type=TurnToolContext,
         openrouter_key=openrouter_key,
@@ -406,7 +432,9 @@ def kaggle_http_client() -> httpx.AsyncClient:
     )
 
 
-def build_app_container(environment: Mapping[str, str]) -> AppContainer:
+def build_app_container(
+    environment: Mapping[str, str], workspace_dir: Path | None = None
+) -> AppContainer:
     app_config = config.settings()
     provider_keys = ProviderKeyService(
         SqlProviderKeys(app_config.workspaces_dir, utc_now)
@@ -469,6 +497,7 @@ def build_app_container(environment: Mapping[str, str]) -> AppContainer:
         openrouter_key=partial(provider_keys.key_for, "openrouter"),
         search=search,
         llm=llm_provider,
+        workspace=WorkspaceFiles(app_config.workspaces_dir, workspace_dir),
     )
     run_reply = partial(run_turn, services=turn_services)
     saved_chats = SqlSavedChats(app_config.workspaces_dir, utc_now)

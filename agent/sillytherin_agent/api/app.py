@@ -29,6 +29,9 @@ class ServerSettings:
     port: int
     page_dir: Path  # the built page; empty until the page exists
     extra_origins: frozenset[str] = frozenset()  # the Vite dev page, only with --dev
+    workspace_dir: Path | None = (
+        None  # the folder JupyterLab is opened on; None lists the project's files
+    )
 
 
 # The page may only run its own scripts and talk to this server

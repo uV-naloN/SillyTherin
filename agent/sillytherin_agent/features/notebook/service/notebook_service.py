@@ -10,7 +10,7 @@ from typing import Literal
 from nbformat import NotebookNode
 
 from sillytherin_agent import config
-from sillytherin_agent.features.datasets.models import DatasetProps
+from sillytherin_agent.features.datasets.schemas import DatasetProps
 from sillytherin_agent.features.notebook import repository as store
 from sillytherin_agent.features.notebook import rules as notebook_rules
 from sillytherin_agent.features.notebook.clients import KernelRegistry
