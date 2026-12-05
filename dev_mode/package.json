@@ -25,6 +25,7 @@
     "@jupyter/react-components": "^0.17.1",
     "@jupyter/web-components": "^0.17.1",
     "@jupyter/ydoc": "^4.0.0-b1",
+    "@jupyterlab/agent-window-extension": "~4.7.0-rc.0",
     "@jupyterlab/application": "~4.7.0-rc.0",
     "@jupyterlab/application-extension": "~4.7.0-rc.0",
     "@jupyterlab/apputils": "~4.8.0-rc.0",
@@ -115,6 +116,8 @@
     "@jupyterlab/theme-dark-extension": "~4.7.0-rc.0",
     "@jupyterlab/theme-dark-high-contrast-extension": "~4.7.0-rc.0",
     "@jupyterlab/theme-light-extension": "~4.7.0-rc.0",
+    "@jupyterlab/theme-sillytherin-dark-extension": "~4.7.0-rc.0",
+    "@jupyterlab/theme-sillytherin-light-extension": "~4.7.0-rc.0",
     "@jupyterlab/toc": "~6.7.0-rc.0",
     "@jupyterlab/toc-extension": "~6.7.0-rc.0",
     "@jupyterlab/tooltip": "~4.7.0-rc.0",
@@ -151,6 +154,7 @@
     "yjs": "^13.5.40"
   },
   "dependencies": {
+    "@jupyterlab/agent-window-extension": "~4.7.0-rc.0",
     "@jupyterlab/application": "~4.7.0-rc.0",
     "@jupyterlab/application-extension": "~4.7.0-rc.0",
     "@jupyterlab/apputils-extension": "~4.7.0-rc.0",
@@ -197,6 +201,8 @@
     "@jupyterlab/theme-dark-extension": "~4.7.0-rc.0",
     "@jupyterlab/theme-dark-high-contrast-extension": "~4.7.0-rc.0",
     "@jupyterlab/theme-light-extension": "~4.7.0-rc.0",
+    "@jupyterlab/theme-sillytherin-dark-extension": "~4.7.0-rc.0",
+    "@jupyterlab/theme-sillytherin-light-extension": "~4.7.0-rc.0",
     "@jupyterlab/toc-extension": "~6.7.0-rc.0",
     "@jupyterlab/tooltip-extension": "~4.7.0-rc.0",
     "@jupyterlab/translation-extension": "~4.7.0-rc.0",
@@ -228,9 +234,10 @@
     "node": ">=20.0.0"
   },
   "jupyterlab": {
-    "name": "JupyterLab",
+    "name": "SillyTherin",
     "version": "4.7.0rc0",
     "extensions": {
+      "@jupyterlab/agent-window-extension": "",
       "@jupyterlab/application-extension": "",
       "@jupyterlab/apputils-extension": "",
       "@jupyterlab/audio-extension": "",
@@ -272,6 +279,8 @@
       "@jupyterlab/theme-dark-extension": "",
       "@jupyterlab/theme-dark-high-contrast-extension": "",
       "@jupyterlab/theme-light-extension": "",
+      "@jupyterlab/theme-sillytherin-dark-extension": "",
+      "@jupyterlab/theme-sillytherin-light-extension": "",
       "@jupyterlab/toc-extension": "",
       "@jupyterlab/tooltip-extension": "",
       "@jupyterlab/translation-extension": "",
@@ -367,6 +376,7 @@
       "yjs"
     ],
     "linkedPackages": {
+      "@jupyterlab/agent-window-extension": "../packages/agent-window-extension",
       "@jupyterlab/application": "../packages/application",
       "@jupyterlab/application-extension": "../packages/application-extension",
       "@jupyterlab/apputils": "../packages/apputils",
@@ -458,6 +468,8 @@
       "@jupyterlab/theme-dark-extension": "../packages/theme-dark-extension",
       "@jupyterlab/theme-dark-high-contrast-extension": "../packages/theme-dark-high-contrast-extension",
       "@jupyterlab/theme-light-extension": "../packages/theme-light-extension",
+      "@jupyterlab/theme-sillytherin-dark-extension": "../packages/theme-sillytherin-dark-extension",
+      "@jupyterlab/theme-sillytherin-light-extension": "../packages/theme-sillytherin-light-extension",
       "@jupyterlab/toc": "../packages/toc",
       "@jupyterlab/toc-extension": "../packages/toc-extension",
       "@jupyterlab/tooltip": "../packages/tooltip",

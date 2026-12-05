@@ -1,0 +1,9 @@
+[tool.vulture]
+paths = ["sillytherin_agent", "sillytherin_observability", "tests", "vulture_whitelist.py"]
+exclude = [".venv/", "sillytherin_agent/db/migrations/"]
+min_confidence = 80
+sort_by_size = true
+
+[tool.ruff]
+# The whitelist is bare names by design, so undefined-name and useless-expression are expected there
+extend-exclude = ["vulture_whitelist.py"]

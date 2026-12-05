@@ -15,6 +15,7 @@
   "sideEffects": false,
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
+  "style": "style/index.css",
   "directories": {
     "lib": "lib/"
   },
@@ -38,6 +39,7 @@
     "watch": "tsc -b --watch"
   },
   "dependencies": {
+    "@jupyterlab/agent-window-extension": "^4.7.0-rc.0",
     "@jupyterlab/application": "^4.7.0-rc.0",
     "@jupyterlab/application-extension": "^4.7.0-rc.0",
     "@jupyterlab/apputils": "^4.8.0-rc.0",
@@ -127,6 +129,8 @@
     "@jupyterlab/theme-dark-extension": "^4.7.0-rc.0",
     "@jupyterlab/theme-dark-high-contrast-extension": "^4.7.0-rc.0",
     "@jupyterlab/theme-light-extension": "^4.7.0-rc.0",
+    "@jupyterlab/theme-sillytherin-dark-extension": "^4.7.0-rc.0",
+    "@jupyterlab/theme-sillytherin-light-extension": "^4.7.0-rc.0",
     "@jupyterlab/toc": "^6.7.0-rc.0",
     "@jupyterlab/toc-extension": "^6.7.0-rc.0",
     "@jupyterlab/tooltip": "^4.7.0-rc.0",
@@ -151,5 +155,6 @@
   },
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "styleModule": "style/index.js"
 }

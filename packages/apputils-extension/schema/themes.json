@@ -125,7 +125,7 @@
       "type": "string",
       "title": "Selected Theme",
       "description": "Application-level visual styling theme. Ignored when Adaptive Theme is enabled.",
-      "default": "JupyterLab Light",
+      "default": "SillyTherin Light",
       "tags": ["accessibility"]
     },
     "adaptive-theme": {
@@ -138,13 +138,13 @@
       "type": "string",
       "title": "Preferred Light Theme",
       "description": "Application-level light visual styling theme. Ignored when Adaptive Theme is disabled.",
-      "default": "JupyterLab Light"
+      "default": "SillyTherin Light"
     },
     "preferred-dark-theme": {
       "type": "string",
       "title": "Preferred Dark Theme",
       "description": "Application-level dark visual styling theme. Ignored when Adaptive Theme is disabled.",
-      "default": "JupyterLab Dark"
+      "default": "SillyTherin Dark"
     },
     "theme-scrollbars": {
       "type": "boolean",

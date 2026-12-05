@@ -1278,7 +1278,7 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
 
     // Observe all existing cells
     this.cellsArray.forEach(cell =>
-      this._contentVisibilityObserver!.observe(cell.node)
+      this._contentVisibilityObserver?.observe(cell.node)
     );
 
     // Watch for newly added cells and set intrinsic size for them too
@@ -1287,7 +1287,7 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
         this.cellsArray.forEach((cell, i) => {
           const estHeight = this._viewModel.estimateWidgetSize(i);
           cell.node.style.containIntrinsicSize = `auto ${estHeight}px`;
-          this._contentVisibilityObserver!.observe(cell.node);
+          this._contentVisibilityObserver?.observe(cell.node);
         });
       });
     }, this);

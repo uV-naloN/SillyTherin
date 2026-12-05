@@ -1,0 +1,97 @@
+/*-----------------------------------------------------------------------------
+| Copyright (c) Jupyter Development Team.
+| Distributed under the terms of the Modified BSD License.
+|----------------------------------------------------------------------------*/
+
+@import './variables.css';
+
+/* Set the default typography for monospace elements */
+.jp-ThemedContainer tt,
+.jp-ThemedContainer code,
+.jp-ThemedContainer kbd,
+.jp-ThemedContainer samp,
+.jp-ThemedContainer pre {
+  font-family: var(--jp-code-font-family);
+  font-size: var(--jp-code-font-size);
+  line-height: var(--jp-code-line-height);
+}
+
+/* The gap between the side panels and the notebook blends with the app; the
+   divider only shows as a thin line when hovered or dragged. The hit area keeps
+   its size, or the pointer would leave it and the line would flicker. */
+.jp-LabShell.jp-ThemedContainer {
+  background: var(--jp-layout-color1);
+}
+
+.jp-LabShell .lm-SplitPanel-handle:hover::after,
+.jp-LabShell .lm-SplitPanel-handle:active::after,
+.jp-LabShell .lm-DockPanel-handle:hover::after,
+.jp-LabShell .lm-DockPanel-handle:active::after {
+  background: linear-gradient(var(--jp-brand-color1), var(--jp-brand-color1))
+    center / 2px 100% no-repeat;
+  opacity: 0.55;
+}
+
+/* Motion: hovers and selections ease in instead of snapping. Only colours and
+   opacity move here; Lumino lays these widgets out, so size and position stay
+   instant. Menus and dialogs fade in. */
+.jp-ThemedContainer
+  :is(
+    .jp-ToolbarButtonComponent,
+    .jp-Button,
+    .lm-TabBar-tab,
+    .lm-MenuBar-item,
+    .lm-Menu-item,
+    .jp-DirListing-item,
+    .jp-SideBar .lm-TabBar-tab,
+    .jp-mod-styled,
+    .jp-InputGroup input
+  ) {
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out,
+    border-color 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+
+.jp-ThemedContainer .jp-Collapser-child,
+.jp-ThemedContainer .jp-Cell .jp-InputArea-editor {
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out;
+}
+
+.lm-Menu.jp-ThemedContainer,
+.jp-ThemedContainer .lm-Menu,
+.jp-ThemedContainer .jp-Completer {
+  animation: jp-sillytherin-fadeIn 120ms ease-out;
+}
+
+.jp-ThemedContainer .jp-Dialog-content {
+  animation: jp-sillytherin-dialogIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.jp-ThemedContainer .jp-Dialog {
+  animation: jp-sillytherin-fadeIn 160ms ease-out;
+}
+
+@keyframes jp-sillytherin-fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes jp-sillytherin-dialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lm-Menu,
+  .jp-ThemedContainer
+    :is(.lm-Menu, .jp-Completer, .jp-Dialog, .jp-Dialog-content) {
+    animation: none;
+  }
+}

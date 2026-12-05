@@ -1,0 +1,29 @@
+{
+  "jupyter.lab.setting-icon": "ui-components:chat",
+  "jupyter.lab.setting-icon-label": "Agent window",
+  "title": "Agent window",
+  "description": "Settings of the floating SillyTherin agent window.",
+  "jupyter.lab.shortcuts": [
+    {
+      "command": "agent-window:toggle",
+      "keys": ["Accel Alt A"],
+      "selector": "body"
+    }
+  ],
+  "properties": {
+    "serverUrl": {
+      "type": "string",
+      "title": "Agent server address",
+      "description": "The WebSocket address of the SillyTherin agent server.",
+      "default": "ws://127.0.0.1:8000/ws/chat"
+    },
+    "openAtStart": {
+      "type": "boolean",
+      "title": "Open at start",
+      "description": "Show the window when JupyterLab starts.",
+      "default": true
+    }
+  },
+  "additionalProperties": false,
+  "type": "object"
+}
