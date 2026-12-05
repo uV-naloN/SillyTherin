@@ -18,7 +18,7 @@ from sillytherin_agent.agent.tool_kit import (
     error_json,
 )
 from sillytherin_agent.features.datasets.service.downloads import human_size
-from sillytherin_agent.features.datasets.tools.context import (
+from sillytherin_agent.features.datasets.tools.protocols import (
     DatasetAccess,
     DatasetToolContext,
     resolve_datasets,

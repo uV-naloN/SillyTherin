@@ -31,7 +31,7 @@ from sillytherin_agent.features.datasets.service.downloads import (
     REF_PREFIXES,
     human_size,
 )
-from sillytherin_agent.features.datasets.tools.context import (
+from sillytherin_agent.features.datasets.tools.protocols import (
     DatasetAccess,
     DatasetToolContext,
     ProjectDatasetLookup,

@@ -22,7 +22,7 @@ from sillytherin_agent.agent.tool_kit import (
 )
 from sillytherin_agent.features.notebook import rules as risk
 from sillytherin_agent.features.notebook.service import NotebookRunOutcome
-from sillytherin_agent.features.notebook.tools.context import (
+from sillytherin_agent.features.notebook.tools.protocols import (
     NotebookAccess,
     NotebookToolContext,
 )

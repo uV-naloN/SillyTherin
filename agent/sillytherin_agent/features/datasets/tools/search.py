@@ -20,7 +20,7 @@ from pydantic import AfterValidator, Field
 from sillytherin_agent import config
 from sillytherin_agent.agent.tool_kit import ToolArguments, shorten
 from sillytherin_agent.features.datasets.rules import look_first_message
-from sillytherin_agent.features.datasets.tools.context import (
+from sillytherin_agent.features.datasets.tools.protocols import (
     DatasetAccess,
     DatasetToolContext,
     resolve_datasets,

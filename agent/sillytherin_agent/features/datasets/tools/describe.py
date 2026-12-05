@@ -11,7 +11,7 @@ from langchain_core.tools import ToolException, tool
 from pydantic import Field
 
 from sillytherin_agent.agent.tool_kit import ToolArguments, TrimmedText, error_json
-from sillytherin_agent.features.datasets.tools.context import (
+from sillytherin_agent.features.datasets.tools.protocols import (
     DatasetAccess,
     DatasetToolContext,
     resolve_datasets,

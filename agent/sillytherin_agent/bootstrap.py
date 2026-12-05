@@ -50,12 +50,12 @@ from sillytherin_agent.features.datasets.tools import describe as dataset_descri
 from sillytherin_agent.features.datasets.tools import download as dataset_download
 from sillytherin_agent.features.datasets.tools import list as dataset_list
 from sillytherin_agent.features.datasets.tools import search as dataset_search
-from sillytherin_agent.features.datasets.tools.context import (
+from sillytherin_agent.features.datasets.tools.describe import ChatLooks
+from sillytherin_agent.features.datasets.tools.protocols import (
     ApproveDelete,
     ConfirmRetry,
     DatasetAccess,
 )
-from sillytherin_agent.features.datasets.tools.describe import ChatLooks
 from sillytherin_agent.features.kaggle.clients.callback import CallbackListener
 from sillytherin_agent.features.kaggle.clients.my_datasets import MyKaggleDatasets
 from sillytherin_agent.features.kaggle.models import KaggleAccountStatus
@@ -68,7 +68,10 @@ from sillytherin_agent.features.notebook.schemas import NotebookProps
 from sillytherin_agent.features.notebook.service import NotebookService, ProjectRunLocks
 from sillytherin_agent.features.notebook.tools import read as notebook_read
 from sillytherin_agent.features.notebook.tools import run as notebook_run
-from sillytherin_agent.features.notebook.tools.context import ApproveRun, NotebookAccess
+from sillytherin_agent.features.notebook.tools.protocols import (
+    ApproveRun,
+    NotebookAccess,
+)
 from sillytherin_agent.features.notebook.tools.write_rules import (
     RESTART_REPLY,
     NotebookBatchGuard,
@@ -80,10 +83,10 @@ from sillytherin_agent.features.provider_keys.repository import SqlProviderKeys
 from sillytherin_agent.features.provider_keys.service import ProviderKeyService
 from sillytherin_agent.features.web.service import SearchService
 from sillytherin_agent.features.web.tools import read_page, web_search
-from sillytherin_agent.features.web.tools.context import SearchAccess
+from sillytherin_agent.features.web.tools.protocols import SearchAccess
 from sillytherin_agent.features.workspace.service import WorkspaceFiles
 from sillytherin_agent.features.workspace.tools import list as workspace_list
-from sillytherin_agent.features.workspace.tools.context import WorkspaceLister
+from sillytherin_agent.features.workspace.tools.protocols import WorkspaceLister
 from sillytherin_agent.shared.clock import utc_now
 from sillytherin_agent.shared.ui import FeatureToggles
 
