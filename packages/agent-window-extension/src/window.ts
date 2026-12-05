@@ -2,19 +2,47 @@
 // Distributed under the terms of the Modified BSD License.
 
 import type { TranslationBundle } from '@jupyterlab/translation';
+import { ActivityGroup } from './activity';
 import { AgentClient } from './client';
 import type { NotebookBridge } from './notebookbridge';
-import type { ConnectionState, IPicker, IServerEvent } from './client';
+import { replay, setShown } from './motion';
+import { ModelPicker } from './modelpicker';
+import { HistorySheet, SettingsSheet } from './panels';
+import type {
+  ConnectionState,
+  IChatLine,
+  IPicker,
+  IServerEvent
+} from './client';
 
 const MARK = `<svg viewBox="0 0 220 220" width="__S__" height="__S__" aria-hidden="true"><defs><linearGradient id="st-mark-__S__" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#42A5F5"/><stop offset="1" stop-color="#1565C0"/></linearGradient></defs><g transform="translate(10 8)"><path d="M152 68 L156 86 M156 86 L149 97 M156 86 L165 95" stroke="#EF5350" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M150 52 C150 30 124 22 100 22 C70 22 48 40 48 64 C48 92 76 98 100 104 C128 111 154 120 154 146 C154 172 128 182 100 182 C76 182 54 172 46 150" fill="none" stroke="url(#st-mark-__S__)" stroke-width="34" stroke-linecap="round"/><ellipse cx="146" cy="50" rx="23" ry="21" fill="url(#st-mark-__S__)"/><circle cx="141" cy="44" r="8" fill="#fff"/><circle cx="143" cy="45" r="4" fill="#0D1B2A"/></g></svg>`;
 
 const ICONS = {
   plus: 'M12 5v14M5 12h14',
+  history: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l4 2',
+  settings:
+    'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',
   max: 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',
+  shrink: 'M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7',
   min: 'M5 12h14',
   send: 'M12 19V5M5 12l7-7 7 7',
   stop: 'M7 7h10v10H7z'
 };
+
+const EFFORT_ORDER = [
+  'off',
+  'minimal',
+  'low',
+  'medium',
+  'high',
+  'xhigh',
+  'max'
+];
+const GAUGE_ARC = 'M4 15 A8 8 0 0 1 20 15';
+const GAUGE_LENGTH = Math.PI * 8;
+
+/** The effort dial; `_renderEffort` moves its needle and fill so they animate. */
+const GAUGE = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" overflow="visible" aria-hidden="true"><defs><linearGradient id="st-gauge" x1="4" y1="0" x2="20" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#22c55e"/><stop offset=".55" stop-color="#f59e0b"/><stop offset="1" stop-color="#ef4444"/></linearGradient></defs><path class="jp-AgentWindow-gaugeDefault" d="${GAUGE_ARC}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="1.6 2.4"/><path class="jp-AgentWindow-gaugeTrack" d="${GAUGE_ARC}" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="jp-AgentWindow-gaugeFill" d="${GAUGE_ARC}" stroke="url(#st-gauge)" stroke-width="2" stroke-linecap="round" stroke-dasharray="${GAUGE_LENGTH}" stroke-dashoffset="${GAUGE_LENGTH}"/><line class="jp-AgentWindow-needle" x1="12" y1="15" x2="12" y2="8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/></svg>`;
 
 function icon(path: string): string {
   return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
@@ -108,7 +136,8 @@ const STORAGE_KEY = 'sillytherin-agent-window';
 export class AgentWindow {
   constructor(
     private _trans: TranslationBundle,
-    private _notebooks?: NotebookBridge
+    private _notebooks?: NotebookBridge,
+    private _theme?: { isDark: () => boolean; set: (dark: boolean) => void }
   ) {
     this._client = new AgentClient(
       e => this._handle(e),
@@ -131,10 +160,10 @@ export class AgentWindow {
     this.setMinimised(!this._min);
   }
 
-  setMinimised(min: boolean): void {
+  setMinimised(min: boolean, animate = true): void {
     this._min = min;
-    this.node.hidden = min;
-    this.launcher.hidden = !min;
+    setShown(this.node, !min, animate);
+    setShown(this.dock, min, animate);
     this._save();
     if (!min) {
       this._input.focus();
@@ -144,16 +173,20 @@ export class AgentWindow {
   /** Show the window once the application has loaded, not over its splash screen. */
   reveal(): void {
     this.node.style.visibility = '';
-    this.launcher.style.visibility = '';
+    this.dock.style.visibility = '';
+    replay(this._min ? this.dock : this.node);
   }
 
   dispose(): void {
     this._client.dispose();
+    this._model.dispose();
     this.node.remove();
-    this.launcher.remove();
+    this.dock.remove();
+    this._modal.remove();
   }
 
   readonly node = el('section', 'jp-AgentWindow');
+  readonly dock = el('div', 'jp-AgentDock');
   readonly launcher = el('button', 'jp-AgentLauncher');
 
   private _build(): void {
@@ -162,7 +195,7 @@ export class AgentWindow {
     node.setAttribute('aria-label', this._trans.__('Agent'));
 
     const header = el('div', 'jp-AgentWindow-header');
-    const mark = el('span');
+    const mark = el('span', 'jp-AgentWindow-mark');
     mark.innerHTML = MARK.replace(/__S__/g, '22');
     header.append(
       mark,
@@ -175,12 +208,20 @@ export class AgentWindow {
     );
     header.append(this._state, el('span', 'jp-AgentWindow-spacer'));
     header.append(
+      this._iconButton(this._trans.__('Chat history'), ICONS.history, () =>
+        this._toggleSheet(this._history)
+      ),
+      this._iconButton(this._trans.__('Settings'), ICONS.settings, () =>
+        this._openSettings(true)
+      ),
       this._iconButton(this._trans.__('New chat'), ICONS.plus, () =>
         this._newChat()
       ),
-      this._iconButton(this._trans.__('Enlarge'), ICONS.max, () =>
-        this._toggleSize()
-      ),
+      (this._sizeButton = this._iconButton(
+        this._trans.__('Enlarge'),
+        ICONS.max,
+        () => this._toggleSize()
+      )),
       this._iconButton(this._trans.__('Minimise'), ICONS.min, () =>
         this.setMinimised(true)
       )
@@ -190,6 +231,13 @@ export class AgentWindow {
     this._messages = el('div', 'jp-AgentWindow-messages');
     this._empty = this._buildEmpty();
     this._messages.setAttribute('aria-live', 'polite');
+    this._messages.addEventListener(
+      'scroll',
+      () => {
+        node.dataset.scrolled = String(this._messages.scrollTop > 4);
+      },
+      { passive: true }
+    );
 
     const composer = el('div', 'jp-AgentWindow-composer');
     this._input = el('textarea');
@@ -203,22 +251,54 @@ export class AgentWindow {
         this._submit();
       }
     });
+    this._input.addEventListener('input', () => this._fitInput());
     const controls = el('div', 'jp-AgentWindow-controls');
-    this._model = el('select');
-    this._model.setAttribute('aria-label', this._trans.__('Model'));
+    this._model = new ModelPicker(this._trans);
     this._effort = el('select');
     this._effort.setAttribute('aria-label', this._trans.__('Effort'));
+    this._effort.hidden = true;
+    this._effortButton = el('button', 'jp-AgentWindow-effort');
+    this._effortButton.type = 'button';
+    this._effortButton.hidden = true;
+    this._effortButton.addEventListener('click', () => this._cycleEffort());
+    this._effortButton.innerHTML = `${GAUGE}<span class="jp-AgentWindow-tip" role="tooltip"></span>`;
     this._sendButton = el('button', 'jp-AgentWindow-send');
     this._sendButton.setAttribute('aria-label', this._trans.__('Send'));
+    this._sendButton.innerHTML = `<span class="jp-AgentWindow-sendIcon" data-icon="send">${icon(ICONS.send)}</span><span class="jp-AgentWindow-sendIcon" data-icon="stop">${icon(ICONS.stop)}</span>`;
     this._sendButton.addEventListener('click', () => this._submit());
     controls.append(
-      this._model,
+      this._model.node,
       this._effort,
+      this._effortButton,
       el('span', 'jp-AgentWindow-spacer'),
       this._sendButton
     );
     composer.append(this._input, controls);
-    node.append(header, this._messages, composer);
+    this._history = new HistorySheet(this._trans, {
+      onSelect: (id, workspace) => {
+        this._history.show(false);
+        if (id !== this._chatId) {
+          this._resetView();
+          this._client.openChat(id, workspace);
+          this._messages.dataset.switching = 'true';
+        }
+      },
+      onDelete: (id, workspace) =>
+        this._client.send({
+          type: 'chat.delete',
+          chatId: id,
+          workspaceId: workspace
+        }),
+      onClose: () => this._history.show(false)
+    });
+    this._settings = new SettingsSheet(this._trans, {
+      onSwitch: (id, value) =>
+        this._client.send({ type: 'settings.update', values: { [id]: value } }),
+      action: (name, payload) => this._client.panelAction(name, payload),
+      theme: this._theme,
+      onClose: () => this._openSettings(false)
+    });
+    node.append(header, this._messages, composer, this._history.node);
 
     this.launcher.setAttribute('aria-label', this._trans.__('Open agent'));
     this.launcher.innerHTML = MARK.replace(/__S__/g, '34').replace(
@@ -229,13 +309,43 @@ export class AgentWindow {
 
     this._renderSend();
     node.style.visibility = 'hidden';
-    this.launcher.style.visibility = 'hidden';
-    document.body.append(node, this.launcher);
+    const gear = el('button', 'jp-AgentDock-settings');
+    gear.type = 'button';
+    gear.setAttribute('aria-label', this._trans.__('Settings'));
+    const gearIcon = el('span');
+    gearIcon.innerHTML = icon(ICONS.settings);
+    gear.append(gearIcon);
+    gear.addEventListener('click', () => this._openSettings(true));
+    this.dock.append(this.launcher, gear);
+
+    this._modal = el('div', 'jp-AgentModal');
+    this._modal.hidden = true;
+    this.dock.hidden = true;
+    this._modal.setAttribute('role', 'dialog');
+    this._modal.setAttribute('aria-modal', 'true');
+    this._modal.setAttribute('aria-label', this._trans.__('Settings'));
+    const card = el('div', 'jp-AgentModal-card');
+    card.append(this._settings.node);
+    this._modal.append(card);
+    this._modal.addEventListener('pointerdown', e => {
+      if (e.target === this._modal) {
+        this._openSettings(false);
+      }
+    });
+    this._modal.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        this._openSettings(false);
+      }
+    });
+
+    this.dock.style.visibility = 'hidden';
+    document.body.append(node, this.dock, this._modal);
   }
 
   private _buildEmpty(): HTMLElement {
     const box = el('div', 'jp-AgentWindow-empty');
-    const mark = el('span');
+    const mark = el('span', 'jp-AgentWindow-emptyMark');
     mark.innerHTML = MARK.replace(/__S__/g, '44').replace(
       /st-mark-44/g,
       'st-mark-empty'
@@ -257,18 +367,25 @@ export class AgentWindow {
         )
       )
     );
-    for (const text of [
+    [
       this._trans.__('Summarise this notebook'),
       this._trans.__('Explain the last error'),
       this._trans.__('Add a cell that plots the data')
-    ]) {
-      const chip = el('button', 'jp-AgentWindow-chip', text);
+    ].forEach((text, i) => {
+      const chip = el('button', 'jp-AgentWindow-chip');
+      chip.style.setProperty('--aw-i', String(i));
+      chip.append(el('span', '', text));
+      const arrow = el('span', 'jp-AgentWindow-chipArrow');
+      arrow.innerHTML = icon('M5 12h14M13 6l6 6-6 6');
+      chip.append(arrow);
       chip.addEventListener('click', () => {
         this._input.value = text;
+        this._fitInput();
+        this._renderSend();
         this._input.focus();
       });
       box.append(chip);
-    }
+    });
     return box;
   }
 
@@ -301,9 +418,10 @@ export class AgentWindow {
       saved = {};
     }
     this._big = !!saved.big;
+    this._renderSizeButton();
     const width = this._big ? 560 : 420;
     this._place(saved.x ?? window.innerWidth - width - 24, saved.y ?? 64, true);
-    this.setMinimised(saved.min ?? false);
+    this.setMinimised(saved.min ?? false, false);
     window.addEventListener('resize', () =>
       this._place(this._x, this._y, true)
     );
@@ -326,16 +444,19 @@ export class AgentWindow {
   }
 
   private _place(x: number, y: number, resize = false): void {
+    let width = this.node.offsetWidth || 420;
+    let height = this.node.offsetHeight || 640;
     if (resize) {
-      const width = Math.min(this._big ? 560 : 420, window.innerWidth - 16);
+      // clamp against the new size: during the size transition offsetWidth is the old one
+      width = Math.min(this._big ? 560 : 420, window.innerWidth - 16);
+      height = Math.min(this._big ? 780 : 640, window.innerHeight - 96);
       Object.assign(this.node.style, {
         width: `${width}px`,
-        height: `${Math.min(this._big ? 780 : 640, window.innerHeight - 96)}px`
+        height: `${height}px`
       });
     }
-    const width = this.node.offsetWidth || 420;
     this._x = Math.max(8, Math.min(window.innerWidth - width - 8, x));
-    this._y = Math.max(40, Math.min(window.innerHeight - 120, y));
+    this._y = Math.max(40, Math.min(window.innerHeight - height - 8, y));
     Object.assign(this.node.style, {
       left: `${this._x}px`,
       top: `${this._y}px`
@@ -344,8 +465,24 @@ export class AgentWindow {
 
   private _toggleSize(): void {
     this._big = !this._big;
+    // the size transition is scoped to this toggle, so dragging and user resizing stay direct
+    window.clearTimeout(this._resizeTimer);
+    this.node.dataset.resizing = 'true';
+    this._resizeTimer = window.setTimeout(() => {
+      delete this.node.dataset.resizing;
+    }, 360);
     this._place(this._x, this._y, true);
+    this._renderSizeButton();
     this._save();
+  }
+
+  private _renderSizeButton(): void {
+    const label = this._big
+      ? this._trans.__('Shrink')
+      : this._trans.__('Enlarge');
+    this._sizeButton.setAttribute('aria-label', label);
+    this._sizeButton.title = label;
+    this._sizeButton.innerHTML = icon(this._big ? ICONS.shrink : ICONS.max);
   }
 
   private _dragStart(event: PointerEvent): void {
@@ -354,11 +491,14 @@ export class AgentWindow {
     }
     const dx = event.clientX - this._x;
     const dy = event.clientY - this._y;
-    const move = (e: PointerEvent) =>
+    const move = (e: PointerEvent) => {
+      this.node.dataset.dragging = 'true';
       this._place(e.clientX - dx, e.clientY - dy);
+    };
     const up = () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
+      delete this.node.dataset.dragging;
       this._save();
     };
     window.addEventListener('pointermove', move);
@@ -378,7 +518,9 @@ export class AgentWindow {
           ? this._trans.__('Connecting')
           : this._trans.__('Offline');
     if (state === 'closed') {
+      delete this._messages.dataset.switching;
       this._replying = false;
+      this._finishReply('interrupted');
     }
     this._renderSend();
   }
@@ -389,16 +531,25 @@ export class AgentWindow {
         this._messages.replaceChildren();
         this._replyBox = null;
         this._replying = !!event.running_reply;
+        this._chatId = event.chat_id ?? null;
         for (const m of event.messages ?? []) {
-          this._addLine(m.role, m.text);
+          this._addSaved(m);
         }
+        this._history.setGroups(event.chat_groups ?? [], this._chatId);
+        this._settings.setSwitches(event.settings ?? []);
         this._setPickers(event.pickers ?? []);
         this._showEmpty();
         this._renderSend();
+        delete this._messages.dataset.switching;
+        delete this.dock.dataset.attention;
+        replay(this._messages);
         break;
       case 'reply.started':
         this._replying = true;
-        this._startReply();
+        // thinking can arrive before this event and has already opened the reply
+        if (!this._replyBox || this._replyBox.text.textContent) {
+          this._startReply();
+        }
         this._renderSend();
         break;
       case 'reply.delta':
@@ -410,14 +561,31 @@ export class AgentWindow {
           this._replyRaw = event.text;
           renderMarkdown(this._reply().text, this._replyRaw);
         }
-        this._replyBox = null;
+        this._finishReply('finished');
         this._replying = false;
         this._renderSend();
         this._scroll();
         break;
       case 'group.label':
+        this._reply().group.setLabel(event.label ?? '');
+        break;
       case 'group.done':
-        this._reply().summary.textContent = event.label ?? '';
+        this._reply().group.setLabel(event.label ?? '', true);
+        break;
+      case 'thinking.delta':
+        this._reply().group.addThinking(event.text ?? '');
+        this._scroll();
+        break;
+      case 'chats.changed':
+        this._history.setGroups(event.chat_groups ?? [], this._chatId);
+        break;
+      case 'settings.changed':
+        this._settings.setSwitches(event.switches ?? []);
+        break;
+      case 'chat.deleted':
+        if (event.chat_id === this._chatId) {
+          this._newChat();
+        }
         break;
       case 'step.done':
         this._addStep(event.title ?? '', event.output ?? '');
@@ -429,9 +597,7 @@ export class AgentWindow {
         this._addAsk(event);
         break;
       case 'ask.closed':
-        this._messages
-          .querySelector(`[data-ask="${CSS.escape(String(event.ask_id))}"]`)
-          ?.remove();
+        this._closeAsk(String(event.ask_id), event.choice);
         break;
       case 'pickers.changed':
         this._setPickers(event.pickers ?? []);
@@ -444,7 +610,9 @@ export class AgentWindow {
         this._addLine('notice', event.text ?? '', event.kind);
         break;
       case 'error':
+        delete this._messages.dataset.switching;
         this._replying = false;
+        this._finishReply('interrupted');
         this._addLine(
           'notice',
           event.message ?? this._trans.__('Error'),
@@ -508,46 +676,65 @@ export class AgentWindow {
 
   private _startReply(): void {
     this._replyRaw = '';
-    const steps = el('details', 'jp-AgentWindow-steps');
-    const summary = el('summary', '', this._trans.__('Working'));
-    steps.append(summary);
-    steps.hidden = true;
+    const group = new ActivityGroup(this._trans);
     const text = el('div', 'jp-AgentWindow-assistant');
-    this._messages.append(steps, text);
-    this._replyBox = { steps, summary, text };
+    text.dataset.streaming = 'true';
+    this._messages.append(group.node, text);
+    this._replyBox = { group, text };
   }
 
-  private _reply(): {
-    steps: HTMLElement;
-    summary: HTMLElement;
-    text: HTMLElement;
-  } {
+  private _reply(): { group: ActivityGroup; text: HTMLElement } {
     if (!this._replyBox) {
       this._startReply();
     }
     return this._replyBox!;
   }
 
-  private _addStep(title: string, output: string): void {
-    const box = this._reply();
-    box.steps.hidden = false;
-    const step = el('div', 'jp-AgentWindow-step');
-    step.append(el('div', '', title));
-    if (output) {
-      step.append(el('pre', '', output));
+  /** Close the live reply: its activity stops shimmering and an empty one goes away. */
+  private _finishReply(status: 'finished' | 'interrupted'): void {
+    const box = this._replyBox;
+    this._replyBox = null;
+    if (!box) {
+      return;
     }
-    box.steps.append(step);
+    box.group.setStatus(status);
+    delete box.text.dataset.streaming;
+    if (box.group.isEmpty) {
+      box.group.node.remove();
+    }
+    if (!box.text.textContent) {
+      box.text.remove();
+    }
+  }
+
+  private _addStep(title: string, output: string): void {
+    this._reply().group.addStep(title, output);
     this._scroll();
+  }
+
+  /** A line of a saved chat, with the work behind a saved reply. */
+  private _addSaved(line: IChatLine): void {
+    if (line.role === 'assistant' && line.group) {
+      this._messages.append(
+        ActivityGroup.fromLine(this._trans, line.group).node
+      );
+    }
+    this._addLine(line.role, line.text);
   }
 
   private _addAsk(event: IServerEvent): void {
     const card = el('div', 'jp-AgentWindow-ask');
     card.dataset.ask = String(event.ask_id);
+    card.dataset.open = 'true';
+    card.append(
+      el('div', 'jp-AgentWindow-askHead', this._trans.__('Decision needed'))
+    );
+    const body = el('div', 'jp-AgentWindow-askBody');
     String(event.markdown ?? '')
       .split(/```[a-z]*\n?/)
       .forEach((part, i) => {
         if (part.trim()) {
-          card.append(
+          body.append(
             i % 2
               ? el('pre', 'jp-AgentWindow-code', part.replace(/\s+$/, ''))
               : el('p', '', part.trim())
@@ -559,18 +746,66 @@ export class AgentWindow {
       const b = el('button', 'jp-AgentWindow-btn', c.label);
       b.dataset.primary = String(i === 0);
       b.addEventListener('click', () => {
+        row.querySelectorAll('button').forEach(x => (x.disabled = true));
         this._client.send({
           type: 'ask.answer',
           askId: event.ask_id,
           choice: c.id
         });
-        card.remove();
       });
       row.append(b);
     });
-    card.append(row);
+    body.append(row);
+    card.append(body);
+    card.dataset.choices = JSON.stringify(event.choices ?? []);
     this._messages.append(card);
+    this._replyBox?.group.setStatus('waiting');
+    this.dock.dataset.attention = 'true';
     this._scroll();
+  }
+
+  /** Keep the question, replacing its buttons with what was chosen. */
+  private _closeAsk(askId: string, choice?: string | null): void {
+    const card = this._messages.querySelector<HTMLElement>(
+      `[data-ask="${CSS.escape(askId)}"]`
+    );
+    if (!card) {
+      return;
+    }
+    let label: string;
+    try {
+      label =
+        (
+          JSON.parse(card.dataset.choices ?? '[]') as {
+            id: string;
+            label: string;
+          }[]
+        ).find(c => c.id === choice)?.label ?? '';
+    } catch {
+      label = '';
+    }
+    card.dataset.open = 'false';
+    if (
+      !this._messages.querySelector('.jp-AgentWindow-ask[data-open="true"]')
+    ) {
+      delete this.dock.dataset.attention;
+    }
+    const head = card.querySelector('.jp-AgentWindow-askHead');
+    if (head) {
+      head.textContent = this._trans.__('Decision');
+    }
+    card
+      .querySelector('.jp-AgentWindow-choices')
+      ?.replaceWith(
+        el(
+          'p',
+          'jp-AgentWindow-askResult',
+          choice
+            ? this._trans.__('You chose %1', label || choice)
+            : this._trans.__('No answer, skipped')
+        )
+      );
+    this._replyBox?.group.setStatus('running');
   }
 
   private _scroll(): void {
@@ -581,14 +816,57 @@ export class AgentWindow {
   // ---- composer
 
   private _setPickers(pickers: IPicker[]): void {
-    this._fill(
-      this._model,
-      pickers.find(p => p.id === 'model')
-    );
+    this._model.setPicker(pickers.find(p => p.id === 'model'));
     this._fill(
       this._effort,
       pickers.find(p => p.id === 'effort')
     );
+    this._renderEffort();
+  }
+
+  private _cycleEffort(): void {
+    const count = this._effort.options.length;
+    if (count > 0) {
+      this._effort.selectedIndex = (this._effort.selectedIndex + 1) % count;
+      this._renderEffort();
+    }
+  }
+
+  private _renderEffort(): void {
+    this._effort.hidden = true;
+    const options = [...this._effort.options];
+    const current = this._effort.selectedOptions[0];
+    this._effortButton.hidden = options.length === 0;
+    if (!current) {
+      return;
+    }
+    const ranked = EFFORT_ORDER.filter(l => options.some(o => o.value === l));
+    const rank = ranked.indexOf(current.value);
+    const fraction =
+      rank < 0 ? null : ranked.length === 1 ? 0.5 : rank / (ranked.length - 1);
+    const label = `${this._trans.__('Effort')}: ${current.text}`;
+    const button = this._effortButton;
+    button.dataset.default = String(fraction === null);
+    button
+      .querySelector('.jp-AgentWindow-needle')
+      ?.setAttribute(
+        'style',
+        `transform:rotate(${fraction === null ? 0 : -90 + 180 * fraction}deg)`
+      );
+    const fill = button.querySelector('.jp-AgentWindow-gaugeFill');
+    fill?.setAttribute(
+      'stroke-dashoffset',
+      String(GAUGE_LENGTH * (1 - (fraction ?? 0)))
+    );
+    fill?.setAttribute(
+      'opacity',
+      fraction !== null && fraction > 0 ? '1' : '0'
+    );
+    const tip = button.querySelector('.jp-AgentWindow-tip');
+    if (tip) {
+      tip.textContent = label;
+    }
+    button.setAttribute('aria-label', label);
   }
 
   private _fill(select: HTMLSelectElement, picker?: IPicker): void {
@@ -607,7 +885,9 @@ export class AgentWindow {
   }
 
   private _renderSend(): void {
-    this._sendButton.innerHTML = icon(this._replying ? ICONS.stop : ICONS.send);
+    this._sendButton.dataset.replying = String(this._replying);
+    this._sendButton.dataset.ready = String(!!this._input.value.trim());
+    this.dock.dataset.busy = String(this._replying);
     this._sendButton.setAttribute(
       'aria-label',
       this._replying ? this._trans.__('Stop') : this._trans.__('Send')
@@ -633,32 +913,70 @@ export class AgentWindow {
     if (sent) {
       this._addLine('user', text);
       this._input.value = '';
+      this._fitInput();
       this._replying = true;
       this._renderSend();
     }
   }
 
-  private _newChat(): void {
+  /** Grow the message box with its text, up to a few lines. */
+  private _fitInput(): void {
+    const input = this._input;
+    input.style.height = '';
+    if (input.scrollHeight > input.clientHeight) {
+      input.style.height = `${Math.min(input.scrollHeight, 168)}px`;
+    }
+    this._sendButton.dataset.ready = String(!!input.value.trim());
+  }
+
+  private _resetView(): void {
     this._messages.replaceChildren();
+    delete this.dock.dataset.attention;
     this._replyBox = null;
     this._replying = false;
-    this._client.send({ type: 'chat.stop' });
     this._showEmpty();
     this._renderSend();
+  }
+
+  private _newChat(): void {
+    this._history.show(false);
+    this._openSettings(false);
+    this._chatId = null;
+    this._resetView();
+    this._client.newChat();
+  }
+
+  private _toggleSheet(sheet: HistorySheet): void {
+    const open = !sheet.isOpen;
+    sheet.show(open);
+  }
+
+  private _openSettings(open: boolean): void {
+    this._history.show(false);
+    setShown(this._modal, open);
+    this._settings.show(open);
+    if (open) {
+      this._modal
+        .querySelector<HTMLElement>('[role=tab][aria-selected=true]')
+        ?.focus();
+    }
   }
 
   private _client: AgentClient;
   private _state!: HTMLElement;
   private _messages!: HTMLElement;
   private _input!: HTMLTextAreaElement;
-  private _model!: HTMLSelectElement;
+  private _model!: ModelPicker;
   private _effort!: HTMLSelectElement;
+  private _effortButton!: HTMLButtonElement;
   private _sendButton!: HTMLButtonElement;
-  private _replyBox: {
-    steps: HTMLElement;
-    summary: HTMLElement;
-    text: HTMLElement;
-  } | null = null;
+  private _sizeButton!: HTMLButtonElement;
+  private _resizeTimer = 0;
+  private _replyBox: { group: ActivityGroup; text: HTMLElement } | null = null;
+  private _history!: HistorySheet;
+  private _settings!: SettingsSheet;
+  private _modal!: HTMLElement;
+  private _chatId: string | null = null;
   private _empty!: HTMLElement;
   private _replyRaw = '';
   private _connected = false;

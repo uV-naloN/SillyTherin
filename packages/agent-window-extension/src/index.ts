@@ -48,7 +48,16 @@ const plugin: JupyterFrontEndPlugin<void> = {
         const { NotebookBridge } = await import('./notebookbridge');
         const agent = new AgentWindow(
           trans,
-          notebooks ? new NotebookBridge(notebooks) : undefined
+          notebooks ? new NotebookBridge(notebooks) : undefined,
+          themes
+            ? {
+                isDark: () => !!themes.theme && !themes.isLight(themes.theme),
+                set: dark =>
+                  void themes.setTheme(
+                    dark ? 'SillyTherin Dark' : 'SillyTherin Light'
+                  )
+              }
+            : undefined
         );
         const apply = () => {
           const url = new URL(setting.get('serverUrl').composite as string);
