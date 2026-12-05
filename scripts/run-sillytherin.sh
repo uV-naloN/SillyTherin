@@ -10,6 +10,7 @@ LAB_PORT="${LAB_PORT:-8899}"
 (
   cd agent
   exec .venv/bin/python -m sillytherin_agent \
+    --workspace-dir "${WORK_DIR}" \
     --allow-origin "http://127.0.0.1:${LAB_PORT}" \
     --allow-origin "http://localhost:${LAB_PORT}"
 ) &
