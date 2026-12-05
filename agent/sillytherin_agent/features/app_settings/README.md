@@ -7,7 +7,7 @@ App-wide choices that are not a key, kept as `name` → `value` rows in one tabl
 | `constants.py`  | name and value limits, the save-failed text       |
 | `models.py`     | the `app_settings` table                          |
 | `repository.py` | the SQL: `get(name)`, `put(name, value)`          |
-| `rules.py`      | `SettingsWriteFailed`                             |
+| `exceptions.py` | `SettingsWriteFailed`                             |
 | `service.py`    | `AppSettings`: `get` and `put` for other features |
 
 **Uses:** nothing. **Used by:** `web`. **Tests:** `tests/features/app_settings/`.

@@ -7,8 +7,8 @@ from sqlalchemy.exc import OperationalError
 
 from sillytherin_agent.db import engine as db
 from sillytherin_agent.features.provider_keys.constants import PROVIDER_IDS
+from sillytherin_agent.features.provider_keys.exceptions import KeyProblem
 from sillytherin_agent.features.provider_keys.repository import SqlProviderKeys
-from sillytherin_agent.features.provider_keys.rules import KeyProblem
 from sillytherin_agent.features.provider_keys.service import ProviderKeyService
 from tests.features.provider_keys.conftest import (
     FIRST_KEY,

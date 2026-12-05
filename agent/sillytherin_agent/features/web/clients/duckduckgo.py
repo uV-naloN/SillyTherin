@@ -5,7 +5,7 @@ import asyncio
 from ddgs import DDGS
 from ddgs.exceptions import DDGSException
 
-from sillytherin_agent.features.web.models import SearchHit
+from sillytherin_agent.features.web.schemas import SearchHit
 
 
 def _search(query: str, limit: int, timeout_seconds: float) -> list[SearchHit]:

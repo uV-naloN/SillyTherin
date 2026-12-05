@@ -13,7 +13,6 @@ from sillytherin_agent.features.datasets.clients import catalogs as sources
 from sillytherin_agent.features.datasets.clients import links
 from sillytherin_agent.features.datasets.models import (
     DatasetsSettings,
-    DatasetStatus,
     PoolEntry,
     ProjectDataset,
     Source,
@@ -27,6 +26,7 @@ from sillytherin_agent.features.datasets.repository.project_views import (
     ProjectViews,
     visible_pool_files,
 )
+from sillytherin_agent.features.datasets.schemas import DatasetStatus
 from sillytherin_agent.features.datasets.service.created_files import CreatedDatasets
 from sillytherin_agent.features.projects import service as project_service
 from sillytherin_agent.shared.errors import WorkspaceError

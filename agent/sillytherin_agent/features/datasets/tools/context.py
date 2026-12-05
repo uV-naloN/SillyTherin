@@ -3,7 +3,7 @@
 from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, Protocol
 
-from sillytherin_agent.features.datasets.models import (
+from sillytherin_agent.features.datasets.schemas import (
     DatasetRecordView,
     DeleteResult,
     DownloadStarted,

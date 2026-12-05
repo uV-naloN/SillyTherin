@@ -7,7 +7,7 @@ import pytest
 
 from sillytherin_agent.features.web.clients.exa import search_exa
 from sillytherin_agent.features.web.clients.serpapi import search_serpapi
-from sillytherin_agent.features.web.rules import SearchProblem
+from sillytherin_agent.features.web.exceptions import SearchProblem
 from tests.features.web.conftest import (
     EXA_KEY,
     SERPAPI_KEY,

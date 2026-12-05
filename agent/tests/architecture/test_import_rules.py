@@ -16,13 +16,14 @@ ROLE_NAMES = {
     "models",
     "service",
     "rules",
+    "exceptions",
     "repository",
     "clients",
     "tools",
     "constants",
 }
 FEATURE_FOLDER_EXTRAS = {"__init__.py", "README.md", "__pycache__"}
-PUBLIC_ROLES = {"service", "rules", "models", "schemas", "constants"}
+PUBLIC_ROLES = {"service", "rules", "exceptions", "models", "schemas", "constants"}
 FEATURE_DEPENDS_ON = {
     "chat": {
         "notebook",

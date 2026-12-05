@@ -4,7 +4,7 @@ from collections.abc import Awaitable, Callable
 
 import httpx
 
-from sillytherin_agent.features.app_settings.rules import SettingsWriteFailed
+from sillytherin_agent.features.app_settings.exceptions import SettingsWriteFailed
 from sillytherin_agent.features.app_settings.service import AppSettings
 from sillytherin_agent.features.provider_keys.service import ProviderKeyService
 from sillytherin_agent.features.web.clients.duckduckgo import search_duckduckgo
@@ -15,16 +15,19 @@ from sillytherin_agent.features.web.constants import (
     SEARCH_PROVIDER_IDS,
     SETTING_NAME,
 )
-from sillytherin_agent.features.web.models import SearchHit
-from sillytherin_agent.features.web.rules import (
-    SearchProblem,
-    check_search_provider,
-    missing_key_note,
-)
+from sillytherin_agent.features.web.exceptions import SearchProblem, missing_key_note
+from sillytherin_agent.features.web.schemas import SearchHit
 
 DEFAULT_TIMEOUT_SECONDS = 10.0
 KEYED_CLIENTS = {"exa": search_exa, "serpapi": search_serpapi}
 DuckDuckGo = Callable[[str, int, float], Awaitable[list[SearchHit]]]
+
+
+def check_search_provider(provider: str) -> str:
+    """The provider id when it is one of the three; otherwise a BAD_PAYLOAD problem."""
+    if provider not in SEARCH_PROVIDER_IDS:
+        raise SearchProblem("Unknown provider.", "BAD_PAYLOAD")
+    return provider
 
 
 class SearchService:

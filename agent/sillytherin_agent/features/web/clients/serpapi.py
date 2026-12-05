@@ -7,12 +7,12 @@ from contextlib import contextmanager
 import httpx
 
 from sillytherin_agent.features.web.constants import SERPAPI_URL
-from sillytherin_agent.features.web.models import SearchHit
-from sillytherin_agent.features.web.rules import (
+from sillytherin_agent.features.web.exceptions import (
     SearchProblem,
     failure_message,
     unreadable_message,
 )
+from sillytherin_agent.features.web.schemas import SearchHit
 
 PROVIDER = "serpapi"
 NO_RESULTS_ERROR = (

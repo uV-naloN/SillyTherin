@@ -7,6 +7,7 @@ The keys of the services SillyTherin can use: OpenRouter, OpenAI, Groq, Exa and 
 | `constants.py`  | the five provider ids, key limits, texts, action names    |
 | `models.py`     | the `provider_keys` table and the row the page sees       |
 | `schemas.py`    | browser payloads and answers                              |
+| `exceptions.py` | `KeyProblem`; the replies for a missing or failing key    |
 | `rules.py`      | what a key must look like; the mask                       |
 | `repository.py` | the SQL                                                   |
 | `service.py`    | list, save, remove, `key_for`, the one-time `.env` import |

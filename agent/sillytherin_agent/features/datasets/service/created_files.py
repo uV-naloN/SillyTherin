@@ -18,15 +18,11 @@ from typing import TYPE_CHECKING, Literal
 
 from sillytherin_agent import config
 from sillytherin_agent.config import CREATED_DATA_EXTENSIONS
-from sillytherin_agent.features.datasets.models import (
-    CreatedDataset,
-    DatasetPanelStatus,
-    DatasetProps,
-    ScanChanges,
-)
+from sillytherin_agent.features.datasets.models import CreatedDataset, ScanChanges
 from sillytherin_agent.features.datasets.repository import created_files as cds
 from sillytherin_agent.features.datasets.repository import project_datasets as ds
 from sillytherin_agent.features.datasets.rules import describe_need, load_code
+from sillytherin_agent.features.datasets.schemas import DatasetPanelStatus, DatasetProps
 from sillytherin_agent.features.datasets.service.created_columns import (
     ELLIPSIS,
     read_columns,
@@ -49,7 +45,7 @@ CreatedBy = Literal[
 
 
 if TYPE_CHECKING:
-    from sillytherin_agent.features.datasets.models import DatasetRecordView
+    from sillytherin_agent.features.datasets.schemas import DatasetRecordView
 
 
 RunLockFor = Callable[[str], asyncio.Lock]  # project_id -> its notebook run lock

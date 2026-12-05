@@ -7,7 +7,7 @@ from langchain_core.tools import ToolException, tool
 from pydantic import Field
 
 from sillytherin_agent.agent.tool_kit import NonBlankText, ToolArguments, shorten
-from sillytherin_agent.features.web.rules import SearchProblem
+from sillytherin_agent.features.web.exceptions import SearchProblem
 
 
 def step_title(args: dict) -> str:

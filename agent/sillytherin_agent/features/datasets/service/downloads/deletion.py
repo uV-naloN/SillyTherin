@@ -4,13 +4,11 @@ import contextlib
 from collections.abc import Callable
 from typing import Generic
 
-from sillytherin_agent.features.datasets.models import (
-    DeleteResult,
-)
 from sillytherin_agent.features.datasets.repository import project_datasets as ds
 from sillytherin_agent.features.datasets.repository.pool import (
     list_ready_paths,
 )
+from sillytherin_agent.features.datasets.schemas import DeleteResult
 from sillytherin_agent.features.datasets.service.downloads.callbacks import (
     PanelSnapshot,
 )

@@ -11,8 +11,8 @@ from sillytherin_agent.features.provider_keys.constants import (
     REMOVE_ACTION,
     SAVE_ACTION,
 )
+from sillytherin_agent.features.provider_keys.exceptions import KeyProblem
 from sillytherin_agent.features.provider_keys.models import ProviderKeyRow
-from sillytherin_agent.features.provider_keys.rules import KeyProblem
 from sillytherin_agent.features.provider_keys.schemas import (
     KeyActionResult,
     KeyRejected,

@@ -10,13 +10,13 @@ from sillytherin_agent.features.provider_keys.constants import (
     PROVIDER_IDS,
     WRITE_FAILED_MESSAGE,
 )
+from sillytherin_agent.features.provider_keys.exceptions import KeyProblem
 from sillytherin_agent.features.provider_keys.models import ProviderKeyRow
 from sillytherin_agent.features.provider_keys.repository import (
     OPENROUTER,
     SqlProviderKeys,
 )
 from sillytherin_agent.features.provider_keys.rules import (
-    KeyProblem,
     check_provider,
     clean_key,
     mask_key,

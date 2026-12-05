@@ -3,11 +3,7 @@
 from pathlib import Path
 from typing import Generic
 
-from sillytherin_agent.features.datasets.models import (
-    DatasetProps,
-    DatasetRecordView,
-    ProjectDataset,
-)
+from sillytherin_agent.features.datasets.models import ProjectDataset
 from sillytherin_agent.features.datasets.repository import project_datasets as ds
 from sillytherin_agent.features.datasets.repository.pool import (
     find_pool_file,
@@ -17,6 +13,7 @@ from sillytherin_agent.features.datasets.rules import (
     load_code,
     one_line_description,
 )
+from sillytherin_agent.features.datasets.schemas import DatasetProps, DatasetRecordView
 from sillytherin_agent.features.datasets.service.downloads.callbacks import (
     PanelSnapshot,
 )

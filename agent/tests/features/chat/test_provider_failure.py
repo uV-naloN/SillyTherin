@@ -2,7 +2,9 @@
 
 import json
 
-from sillytherin_agent.features.provider_keys.rules import describe_provider_failure
+from sillytherin_agent.features.provider_keys.exceptions import (
+    describe_provider_failure,
+)
 from tests.conftest import FAKE_OPENAI_KEY
 from tests.fakes.app import open_tab, posts, reply_to
 
